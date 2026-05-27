@@ -5,6 +5,10 @@ vim.keymap.set('n', '<c-j>', ':wincmd j<CR>')
 vim.keymap.set('n', '<c-h>', ':wincmd h<CR>')
 vim.keymap.set('n', '<c-l>', ':wincmd l<CR>')
 
+-- Tab navigation
+vim.keymap.set('n', '<C-S-l>', '<cmd>tabnext<cr>',     { desc = 'Next tab' })
+vim.keymap.set('n', '<C-S-h>', '<cmd>tabprevious<cr>', { desc = 'Previous tab' })
+
 -- Highlight toggle
 vim.keymap.set('n', '<leader>h', function()
   vim.o.hlsearch = not vim.o.hlsearch
@@ -39,6 +43,13 @@ vim.keymap.set("n", "<C-v>", "<C-v>", { noremap = true })
 
 -- # treminal exit
 vim.keymap.set("t", "<Esc>", [[<C-\><C-n>]], { noremap = true, desc = "Exit terminal mode" })
+vim.keymap.set("t", "<C-q>", [[<C-\><C-n>]], { noremap = true, desc = "Exit terminal mode" })
+
+-- Navigate panes from terminal mode (same keys as normal mode)
+vim.keymap.set("t", "<C-h>", [[<C-\><C-n>:wincmd h<CR>]], { noremap = true, desc = "Window left" })
+vim.keymap.set("t", "<C-j>", [[<C-\><C-n>:wincmd j<CR>]], { noremap = true, desc = "Window down" })
+vim.keymap.set("t", "<C-k>", [[<C-\><C-n>:wincmd k<CR>]], { noremap = true, desc = "Window up" })
+vim.keymap.set("t", "<C-l>", [[<C-\><C-n>:wincmd l<CR>]], { noremap = true, desc = "Window right" })
 -- ###
 --
 -- Move Lines

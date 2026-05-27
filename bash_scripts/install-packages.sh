@@ -511,6 +511,23 @@ else
 fi
 
 # ----------------------
+# VisiData installation
+# ----------------------
+
+if type -p "vd" > /dev/null; then
+    echo "VisiData already installed" >> $LOG_FILE
+else
+    echo "Installing VisiData via pipx..." >> $LOG_FILE
+    pipx install visidata
+
+    if type -p "vd" > /dev/null; then
+        echo "VisiData installed successfully" >> $LOG_FILE
+    else
+        echo "VisiData installation FAILED!!!" >> $LOG_FILE
+    fi
+fi
+
+# ----------------------
 # Claude Code CLI installation
 # ----------------------
 

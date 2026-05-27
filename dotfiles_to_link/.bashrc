@@ -172,8 +172,13 @@ export XMODIFIERS="@im=ibus"
 export PATH="$PATH:/opt/nvim-linux-x86_64/bin"
 
 # Source the keys (like OPENAI key)
-if [[ -f ".keys" ]]; then
-    source ".keys"
+if [[ -f "$HOME/.keys" ]]; then
+    source "$HOME/.keys"
+fi
+
+# Render Codex config from template with current env values
+if [[ -f "$HOME/.codex/config.toml.template" ]] && command -v envsubst >/dev/null; then
+    envsubst < "$HOME/.codex/config.toml.template" > "$HOME/.codex/config.toml"
 fi
 
 # Use pyenv

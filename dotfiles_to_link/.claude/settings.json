@@ -16,7 +16,8 @@
     "command": "~/.claude/statusline.sh"
   },
   "enabledPlugins": {
-    "skill-creator@claude-plugins-official": true
+    "skill-creator@claude-plugins-official": true,
+    "miro@miro-ai": true
   },
   "extraKnownMarketplaces": {
     "claude-code-plugins": {
@@ -29,6 +30,12 @@
       "source": {
         "source": "github",
         "repo": "anthropics/claude-plugins-official"
+      }
+    },
+    "miro-ai": {
+      "source": {
+        "source": "github",
+        "repo": "miroapp/miro-ai"
       }
     }
   },

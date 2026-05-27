@@ -37,7 +37,7 @@ return {
           -- Set that env var (example above).
           api_key = "OPENAI_API_KEY",
           -- A model that works for edits + reasoning. Change if you have access.
-          model = "gpt-4o",
+          model = "gpt-5.4",
           timeout = 60000, -- ms
           -- extra_request_body will be merged to the API request body if used
           extra_request_body = {

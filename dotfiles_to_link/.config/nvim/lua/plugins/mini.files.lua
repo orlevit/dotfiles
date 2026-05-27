@@ -14,5 +14,17 @@ return {
 
     vim.keymap.set("n", "<leader>em", function() require("mini.files").open() end, { desc = "Open mini.files explorer" })
 
+    vim.api.nvim_create_autocmd("User", {
+      pattern = "MiniFilesBufferCreate",
+      callback = function(args)
+        vim.keymap.set("n", "<C-t>", function()
+          local entry = MiniFiles.get_fs_entry()
+          if entry == nil or entry.fs_type ~= "file" then return end
+          vim.cmd("tabedit " .. vim.fn.fnameescape(entry.path))
+          MiniFiles.close()
+        end, { buffer = args.data.buf_id, desc = "Open in new tab" })
+      end,
+    })
+
 	end,
 }

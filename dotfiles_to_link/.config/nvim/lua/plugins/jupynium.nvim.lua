@@ -2,6 +2,13 @@ return {
   "kiyoon/jupynium.nvim",
   build = "pip install --user .", -- or however you install
   config = function()
+    -- Snap Firefox on Ubuntu: /usr/bin/firefox is a shell wrapper that
+    -- geckodriver rejects ("binary is not a Firefox executable"). Point
+    -- Selenium at the real binary inside the snap mount.
+    if vim.fn.executable("/snap/firefox/current/usr/lib/firefox/firefox") == 1 then
+      vim.env.JUPYNIUM_FIREFOX_BINARY = "/snap/firefox/current/usr/lib/firefox/firefox"
+    end
+
     local jupynium = require("jupynium")
 
     jupynium.setup({
