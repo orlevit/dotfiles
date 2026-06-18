@@ -8,6 +8,15 @@ return {
       snacks_win_opts = {
         position = "bottom",
         height = 0.35,
+        keys = {
+          term_normal = {
+            "<Esc>",
+            [[<C-\><C-n>]],
+            mode = "t",
+            expr = true,
+            desc = "Exit terminal insert mode",
+          },
+        },
       },
     },
   },

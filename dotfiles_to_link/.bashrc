@@ -196,14 +196,15 @@ if ! pgrep -u "$USER" ssh-agent > /dev/null; then
     eval "$(ssh-agent -s)" > /dev/null
 fi
 
-# Add your SSH key if not already added
-SSH_KEY="$HOME/.ssh/id_ed25519"
-if ! ssh-add -l | grep -q "$(ssh-keygen -lf "$SSH_KEY" | awk '{print $2}')"; then
-    ssh-add "$SSH_KEY" 2>/dev/null
-fi
+# Add an SSH key if not already added (auto-detect whichever key exists)
+for SSH_KEY in "$HOME/.ssh/id_ed25519" "$HOME/.ssh/id_rsa"; do
+    [ -f "$SSH_KEY" ] || continue
+    if ! ssh-add -l 2>/dev/null | grep -q "$(ssh-keygen -lf "$SSH_KEY" 2>/dev/null | awk '{print $2}')"; then
+        ssh-add "$SSH_KEY" 2>/dev/null
+    fi
+done
 # # Add pycharm to path
 # export PATH="$PATH:$HOME/.local/share/pycharm-2025.2.0.1/bin"
 
 # # Source the Zoxide plugin
 # eval "$(zoxide init bash)"
-export PATH="$HOME/.npm-global/bin:$PATH"
