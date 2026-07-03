@@ -18,6 +18,15 @@ link() {
             if [ -e "$object" ]; then
                 # Extract the filename from the full path
                 filename=$(basename "$object")
+                # ponytail: .claude is managed via the marketplace/plugins, not wholesale-linked.
+                # Link only the statusline + its helper; never rm ~/.claude (sessions, history, creds).
+                if [ "$filename" == ".claude" ]; then
+                    mkdir -p "$HOME/.claude"
+                    for f in statusline.sh fetch-usage.sh; do
+                        ln -svf "$object/$f" "$HOME/.claude/$f"
+                    done
+                    continue
+                fi
                 # Construct full path for the object in the home directory
                 target="$HOME/$filename"
 
@@ -43,20 +52,6 @@ link() {
 
                         # Symlink the subdirectory
                         ln -svf "$subdir" "$config_target"
-                    done
-                elif [ "$filename" == ".claude" ] && [ -d "$object" ]; then
-                    # Handle .claude folder like .config (symlink individual files, not the whole dir)
-                    mkdir -p "$HOME/.claude"
-
-                    for subfile in "$object"/*; do
-                        subfile_name=$(basename "$subfile")
-                        claude_target="$HOME/$filename/$subfile_name"
-
-                        if [ -e "$claude_target" ]; then
-                            rm -rf "$claude_target"
-                        fi
-
-                        ln -svf "$subfile" "$claude_target"
                     done
                 else
                     # Create symlink for other dotfiles
