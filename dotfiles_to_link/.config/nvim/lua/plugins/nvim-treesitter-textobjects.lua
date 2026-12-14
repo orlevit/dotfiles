@@ -4,6 +4,7 @@ return {
   lazy = true,
   config = function()
     require("nvim-treesitter.configs").setup {
+      ignore_install = { "latex" }, -- this setup() runs after treesitter.lua and resets ignore_install, so repeat it here
       textobjects = {
         select = {
           enable = true,

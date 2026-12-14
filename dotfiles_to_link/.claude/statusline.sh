@@ -14,7 +14,8 @@ COST=$(echo "$input" | jq -r '.cost.total_cost_usd // 0')
 PCT=$(echo "$input" | jq -r '.context_window.used_percentage // 0' | cut -d. -f1)
 DURATION_MS=$(echo "$input" | jq -r '.cost.total_duration_ms // 0')
 
-BOLD_GREEN='\033[01;32m'; CYAN='\033[0;36m'; YELLOW='\033[33m'; RED='\033[31m'; GREEN='\033[32m'; MAGENTA='\033[0;35m'; GRAY='\033[0;90m'; RESET='\033[00m'
+# $'...' = real ESC bytes, so colors survive being passed as printf *arguments* too
+BOLD_GREEN=$'\033[01;32m'; CYAN=$'\033[0;36m'; YELLOW=$'\033[33m'; RED=$'\033[31m'; GREEN=$'\033[32m'; MAGENTA=$'\033[0;35m'; GRAY=$'\033[0;90m'; RESET=$'\033[00m'
 
 # PS1-style: user@host:path (git-branch*)
 # Abbreviate home directory with ~
@@ -52,25 +53,31 @@ COST_FMT=$(printf '$%.2f' "$COST")
 
 QUOTA_STR=""
 USAGE_CACHE="/tmp/claude-usage-cache.json"
-if [ -f "$USAGE_CACHE" ]; then
-    FIVE_H=$(jq -r '.five_hour.utilization // empty' "$USAGE_CACHE" 2>/dev/null)
-    RESET_AT=$(jq -r '.five_hour.resets_at // empty' "$USAGE_CACHE" 2>/dev/null)
-    if [ -n "$FIVE_H" ]; then
-        FIVE_H_INT=${FIVE_H%.*}
-        RESET_STR=""
-        if [ -n "$RESET_AT" ]; then
-            RESET_EPOCH=$(date -d "$RESET_AT" +%s 2>/dev/null)
-            if [ -n "$RESET_EPOCH" ]; then
-                DIFF=$(( RESET_EPOCH - $(date +%s) ))
-                if [ "$DIFF" -gt 0 ]; then
-                    RH=$((DIFF / 3600)); RM=$(((DIFF % 3600) / 60))
-                    RESET_STR="↻${RH}h${RM}m"
-                fi
-            fi
-        fi
-        QUOTA_STR="${YELLOW}qt:${FIVE_H_INT}%(${RESET_STR})${RESET} | "
+
+# "<label>:<pct>%(↻<time-left>)" for a .<key> in the usage cache; empty if absent
+quota_part() {
+    local key=$1 label=$2 pct reset_at epoch diff h reset_str=""
+    pct=$(jq -r ".${key}.utilization // empty" "$USAGE_CACHE" 2>/dev/null)
+    [ -z "$pct" ] && return
+    reset_at=$(jq -r ".${key}.resets_at // empty" "$USAGE_CACHE" 2>/dev/null)
+    epoch=$(date -d "$reset_at" +%s 2>/dev/null)
+    if [ -n "$epoch" ]; then
+        diff=$(( epoch - $(date +%s) ))
+        h=$((diff / 3600))
+        # ponytail: days once past 24h, h+m below that
+        if [ "$diff" -le 0 ]; then reset_str=""
+        elif [ "$h" -ge 24 ]; then reset_str="↻$((h / 24))d$((h % 24))h"
+        else reset_str="↻${h}h$(((diff % 3600) / 60))m"; fi
     fi
+    printf '%s:%s%%(%s)' "$label" "${pct%.*}" "$reset_str"
+}
+
+if [ -f "$USAGE_CACHE" ]; then
+    for part in "$(quota_part five_hour qt)" "$(quota_part seven_day wk)"; do
+        [ -n "$part" ] && QUOTA_STR="${QUOTA_STR}${YELLOW}${part}${RESET} | "
+    done
 fi
 
-printf "${GRAY}[%s (Level:%s)]${RESET} ${CTX_LABEL_COLOR}ctx:${RESET} ${BAR_COLOR}%s${RESET} %s%% | ${QUOTA_STR}${MAGENTA}ssn: %dm %ds(%s)${RESET}\n" \
-    "$MODEL" "$EFFORT" "$BAR" "$PCT" "$MINS" "$SECS" "$COST_FMT"
+# QUOTA_STR is an argument, not part of the format — it contains %(...), which printf reads as a time spec
+printf "${GRAY}[%s (Level:%s)]${RESET} ${CTX_LABEL_COLOR}ctx:${RESET} ${BAR_COLOR}%s${RESET} %s%% | %s${MAGENTA}ssn: %dm %ds(%s)${RESET}\n" \
+    "$MODEL" "$EFFORT" "$BAR" "$PCT" "$QUOTA_STR" "$MINS" "$SECS" "$COST_FMT"

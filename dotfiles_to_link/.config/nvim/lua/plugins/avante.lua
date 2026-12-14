@@ -2,6 +2,7 @@
 return {
   {
     "yetone/avante.nvim",
+    commit = "66bc692eb6e93334f8a5600b93cd39b6cff311c3", -- newer avante needs nvim 0.12; drop this pin when nvim is upgraded
     -- build with `make` (recommended by the plugin). If you prefer prebuilt,
     -- set BUILD_FROM_SOURCE env or change config per README.
     build = vim.fn.has("win32") ~= 0 and

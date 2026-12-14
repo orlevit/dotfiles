@@ -2,8 +2,12 @@
 visidata = [
   { run = 'vd "$@"', desc = "VisiData", block = true }
 ]
+edit = [
+  { run = 'nvim "$@"', desc = "nvim", block = true }
+]
 
 [open]
 rules = [
   { mime = "text/csv", use = ["visidata"] },
+  { url = "*", use = ["edit"] },
 ]

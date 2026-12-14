@@ -50,6 +50,8 @@ vim.keymap.set("t", "<C-h>", [[<C-\><C-n>:wincmd h<CR>]], { noremap = true, desc
 vim.keymap.set("t", "<C-j>", [[<C-\><C-n>:wincmd j<CR>]], { noremap = true, desc = "Window down" })
 vim.keymap.set("t", "<C-k>", [[<C-\><C-n>:wincmd k<CR>]], { noremap = true, desc = "Window up" })
 vim.keymap.set("t", "<C-l>", [[<C-\><C-n>:wincmd l<CR>]], { noremap = true, desc = "Window right" })
+vim.keymap.set("t", "<C-S-l>", [[<C-\><C-n><cmd>tabnext<CR>]], { noremap = true, desc = "Next tab" })
+vim.keymap.set("t", "<C-S-h>", [[<C-\><C-n><cmd>tabprevious<CR>]], { noremap = true, desc = "Previous tab" })
 -- ###
 --
 -- Move Lines
@@ -82,3 +84,4 @@ vim.keymap.set("o", "N", "'nN'[v:searchforward]", { expr = true, desc = "Prev Se
 
 -- Seleted text after pasting
 vim.keymap.set('n', 'gp', '`[v`]', { desc = 'Select pasted text', noremap = true, silent = true })
+

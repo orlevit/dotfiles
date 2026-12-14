@@ -230,6 +230,7 @@ return {
                         "emmet_ls",
                         "eslint",
                         "pylsp",
+                        "texlab",
                     },
                     automatic_installation = false,
                 })
@@ -258,6 +259,18 @@ return {
                         diagnostics = { globals = { "vim", "require" } },
                         workspace = { library = vim.api.nvim_get_runtime_file("", true) },
                         telemetry = { enable = false },
+                    },
+                },
+            })
+
+            -- LaTeX intelligence only; VimTeX/latexmk owns compilation and PDF viewing.
+            configure_server("texlab", {
+                settings = {
+                    texlab = {
+                        build = {
+                            onSave = false,
+                            forwardSearchAfter = false,
+                        },
                     },
                 },
             })

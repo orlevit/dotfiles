@@ -9,6 +9,7 @@ return {
       local config = require("nvim-treesitter.configs")
       config.setup({
         auto_install = true,
+        ignore_install = { "latex" }, -- needs tree-sitter CLI to build; vimtex has its own tex syntax
         highlight = { enable = true },
         indent = { enable = true },
         autotag = { enable = true }, -- enable autotagging (w/ nvim-ts-autotag plugin)
